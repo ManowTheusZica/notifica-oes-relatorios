@@ -171,9 +171,7 @@ footer span{opacity:.5}
 </footer>
 
 <script>
-// ── Stats: tenta API (Netlify), fallback localStorage ──
-var API = '/api/stats';
-
+// ── Stats: localStorage (funciona sem servidor) ──
 function animate(el, target){
   var current = 0;
   var step = Math.ceil(target / 40);
@@ -184,35 +182,19 @@ function animate(el, target){
   }, 28);
 }
 
-function getStatsLocal(){
+function atualizarStats(){
   var hoje = new Date().toISOString().split('T')[0];
   var raw = localStorage.getItem('jogo_stats');
   var data = raw ? JSON.parse(raw) : { total:0, hoje:0, data:hoje, usuarios:1 };
-  // incrementa
   if (data.data !== hoje) { data.hoje = 0; data.data = hoje; }
   data.total = (data.total || 0) + 1;
   data.hoje = (data.hoje || 0) + 1;
   data.usuarios = Math.max(data.usuarios || 1, Math.round(data.total / 50) + 1);
   localStorage.setItem('jogo_stats', JSON.stringify(data));
-  return data;
-}
 
-function atualizarStats(){
-  // Tenta API primeiro (Netlify deployado)
-  fetch(API, { method: 'POST' })
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      animate(document.getElementById('s1'), d.visitas_hoje || 0);
-      animate(document.getElementById('s2'), d.relatorios_emitidos || 0);
-      animate(document.getElementById('s3'), d.usuarios_ativos || 0);
-    })
-    .catch(function(){
-      // Fallback localStorage (funciona local/sem Netlify)
-      var d = getStatsLocal();
-      animate(document.getElementById('s1'), d.hoje || 0);
-      animate(document.getElementById('s2'), d.total || 0);
-      animate(document.getElementById('s3'), d.usuarios || 1);
-    });
+  animate(document.getElementById('s1'), data.hoje || 0);
+  animate(document.getElementById('s2'), data.total || 0);
+  animate(document.getElementById('s3'), data.usuarios || 1);
 }
 
 window.addEventListener('load', atualizarStats);
