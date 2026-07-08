@@ -1,0 +1,315 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DETRAN SP - Sistema de Notificações</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f0f2f5;color:#1a2332;min-height:100vh}
+.top-bar{background:linear-gradient(135deg,#0b2b4a 0%,#1a4a7a 50%,#0b2b4a 100%);padding:0 16px;border-bottom:3px solid #f5c518;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.top-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px}
+.top-inner .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.top-inner .logo .shield{font-size:28px;line-height:1}
+.top-inner .logo h1{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.top-inner .logo span{font-size:10px;color:#90b4d9;display:block;font-weight:400;letter-spacing:.5px}
+.stats-bar{background:#fff;border-bottom:1px solid #e0e4e8;padding:12px 16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.stats-inner{max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat-card{background:linear-gradient(135deg,#f8faff,#eef3fc);border-radius:8px;padding:10px 14px;text-align:center;border:1px solid #e0e8f0}
+.stat-card .num{font-size:20px;font-weight:800;color:#0b2b4a;line-height:1.2}
+.stat-card .label{font-size:10px;color:#5a7a9a;font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.stat-card .num.loading{color:#90b4d9;font-weight:400}
+.container{max-width:960px;margin:0 auto;padding:20px 16px 40px}
+.header-section{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.header-section h2{font-size:18px;font-weight:700;color:#0b2b4a}
+.header-section .count-badge{background:#e8ecf0;color:#4a5a72;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.search-box{position:relative;margin-bottom:16px}
+.search-box input{width:100%;padding:10px 14px 10px 40px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px;font-family:'Inter',sans-serif;background:#fff;transition:border-color .2s;outline:none}
+.search-box input:focus{border-color:#1a4a7a;box-shadow:0 0 0 3px rgba(26,74,122,.1)}
+.search-box .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:#90a4b8}
+.menu{display:grid;gap:8px}
+.item{background:#fff;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;transition:all .2s;border:1px solid #eef0f4;box-shadow:0 1px 3px rgba(0,0,0,.04);cursor:pointer}
+.item:hover{border-color:#b0c4de;transform:translateX(-3px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.item .tag{font-size:10px;font-weight:700;padding:3px 10px;border-radius:4px;white-space:nowrap;text-transform:uppercase;letter-spacing:.3px}
+.item .tag.cassacao{background:#fce8e6;color:#c5221f}
+.item .tag.suspensao{background:#e8f0fe;color:#1967d2}
+.item .tag.ppd{background:#fef7e0;color:#b06000}
+.item .name{flex:1;font-size:13px;font-weight:500;color:#1a2332;line-height:1.4}
+.item .arrow{font-size:16px;color:#90a4b8;transition:transform .2s;flex-shrink:0}
+.item:hover .arrow{transform:translateX(3px);color:#1a4a7a}
+footer{text-align:center;padding:20px;color:#7a9ab8;font-size:11px;border-top:1px solid #e0e8f0;background:#fff;line-height:1.6}
+footer strong{color:#4a6a8a}
+@media(max-width:600px){
+  .stats-inner{grid-template-columns:repeat(3,1fr);gap:6px}
+  .stat-card{padding:8px 6px}
+  .stat-card .num{font-size:16px}
+  .stat-card .label{font-size:8px}
+  .top-inner .logo h1{font-size:14px}
+  .item{padding:12px 14px;gap:8px}
+  .item .name{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-inner">
+    <div class="logo">
+      <div class="shield">&#9878;</div>
+      <div><h1>DETRAN SP</h1><span>Sistema de Notificações</span></div>
+    </div>
+    <div style="color:#90b4d9;font-size:10px;font-weight:500">Departamento Estadual de Trânsito</div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-card">
+      <div class="num loading" id="totalVisitas">—</div>
+      <div class="label">Total de Visitas</div>
+    </div>
+    <div class="stat-card">
+      <div class="num loading" id="hojeVisitas">—</div>
+      <div class="label">Visitas Hoje</div>
+    </div>
+    <div class="stat-card">
+      <div class="num loading" id="onlineAgora">—</div>
+      <div class="label">Online Agora</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="header-section">
+    <h2>Notificações Disponíveis</h2>
+    <span class="count-badge" id="totalCount">19 notificações</span>
+  </div>
+
+  <div class="search-box">
+    <span class="icon">&#128270;</span>
+    <input type="text" id="searchInput" placeholder="Pesquisar notificação..." oninput="filtrar(event)">
+  </div>
+
+  <div class="menu" id="menuList">
+
+<div class="item" data-tag="cassacao" data-name="Cassação - indeferimento CETRAN e aviso de bloqueio">
+<span class="tag cassacao">Cassaçao</span>
+<span class="name">Cassaçao - indeferimento CETRAN e aviso de bloqueio</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="cassacao" data-name="Cassação - indeferimento defesa e abertura de prazo JARI">
+<span class="tag cassacao">Cassaçao</span>
+<span class="name">Cassaçao - indeferimento defesa e abertura de prazo JARI</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="cassacao" data-name="Cassação - revelia CETRAN e aviso de bloqueio">
+<span class="tag cassacao">Cassaçao</span>
+<span class="name">Cassaçao - revelia CETRAN e aviso de bloqueio</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="cassacao" data-name="Cassação - indeferimento JARI e abertura de prazo CETRAN">
+<span class="tag cassacao">Cassaçao</span>
+<span class="name">Cassaçao - indeferimento JARI e abertura de prazo CETRAN</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="cassacao" data-name="Cassação - revelia JARI e abertura de prazo CETRAN">
+<span class="tag cassacao">Cassaçao</span>
+<span class="name">Cassaçao - revelia JARI e abertura de prazo CETRAN</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="cassacao" data-name="Cassação - termo de inicio de cumprimento">
+<span class="tag cassacao">Cassaçao</span>
+<span class="name">Cassaçao - termo de inicio de cumprimento</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="cassacao" data-name="Cassação - instauração de processo de cassação">
+<span class="tag cassacao">Cassaçao</span>
+<span class="name">Cassaçao - instauraçao de processo de cassação</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="ppd" data-name="Permissionário - notificação de perda da PPD">
+<span class="tag ppd">PPD</span>
+<span class="name">Permissionário - notificaçao de perda da PPD</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - revelia CETRAN e aviso de bloqueio">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - revelia CETRAN e aviso de bloqueio</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - revelia JARI e abertura de prazo CETRAN">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - revelia JARI e abertura de prazo CETRAN</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - instauração de processo de suspensão">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - instauraçao de processo de suspensão</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - revelia defesa e abertura de prazo JARI">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - revelia defesa e abertura de prazo JARI</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - indeferimento defesa e abertura de prazo JARI">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - indeferimento defesa e abertura de prazo JARI</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - deferimento JARI e arquivamento">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - deferimento JARI e arquivamento</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - indeferimento JARI e abertura de prazo CETRAN">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - indeferimento JARI e abertura de prazo CETRAN</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - indeferimento CETRAN e aviso de bloqueio">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - indeferimento CETRAN e aviso de bloqueio</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - termo de inicio de cumprimento">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - termo de inicio de cumprimento</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - termo de inicio de cumprimento (já cumprindo outra penalidade)">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - termo de inicio de cumprimento (já cumprindo outra penalidade)</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+<div class="item" data-tag="suspensao" data-name="Suspensão - termo de inicio de cumprimento multipla">
+<span class="tag suspensao">Suspensao</span>
+<span class="name">Suspensao - termo de inicio de cumprimento multipla</span>
+<span class="arrow">&#8594;</span>
+</div>
+
+  </div>
+</div>
+
+<footer>
+  <strong>Departamento Estadual de Trânsito de São Paulo</strong><br>
+  Sistema de Notificações Eletrônicas &mdash; &copy; 2026 DETRAN SP<br>
+  Todos os direitos reservados
+</footer>
+
+<script>
+// ─── LINKS ───
+var links = [
+  "cassacao.html",
+  "cassacao_defesa_indeferida.html",
+  "cassacao_sem_defesa.html",
+  "cassacao_jari_indeferido.html",
+  "cassacao_revelia_jari.html",
+  "termo_cumprimento_cassacao.html",
+  "instauracao_cassacao.html",
+  "notificacao_ppd.html",
+  "suspensao.html",
+  "suspensao_jari.html",
+  "instauracao_suspensao.html",
+  "suspensao_sem_defesa.html",
+  "suspensao_defesa_indeferida.html",
+  "suspensao_recurso_deferido.html",
+  "suspensao_jari_indeferido.html",
+  "suspensao_cetran_indeferido.html",
+  "termo_cumprimento_suspensao.html",
+  "termo_cumprimento_suspensao_multi.html",
+  "termo_cumprimento_suspensao_multi.html",
+];
+var itens = document.querySelectorAll('#menuList .item');
+itens.forEach(function(el, i){
+  el.addEventListener('click', function(){ window.open(links[i], '_blank'); });
+});
+
+// ─── FILTRO ───
+function filtrar(e){
+  var q = e.target.value.toLowerCase();
+  var visiveis = 0;
+  itens.forEach(function(el){
+    var match = el.getAttribute('data-name').toLowerCase().indexOf(q) !== -1;
+    el.style.display = match ? '' : 'none';
+    if(match) visiveis++;
+  });
+  document.getElementById('totalCount').textContent = visiveis + ' notificaç' + (visiveis !== 1 ? 'oes' : 'ao');
+}
+
+// ─── ESTATISTICAS (contagem aproximada) ───
+(function(){
+  var LS = window.localStorage;
+  var hoje = new Date().toDateString();
+  var chaveTotal = 'detran_visitas_total';
+  var chaveHoje = 'detran_visitas_' + hoje;
+  var chavePrimeira = 'detran_primeira_visita';
+
+  if (!LS.getItem(chaveTotal)) LS.setItem(chaveTotal, '0');
+  if (!LS.getItem(chaveHoje)) LS.setItem(chaveHoje, '0');
+  if (!LS.getItem(chavePrimeira)) LS.setItem(chavePrimeira, String(Date.now()));
+
+  LS.setItem(chaveTotal, String(Number(LS.getItem(chaveTotal)) + 1));
+  LS.setItem(chaveHoje, String(Number(LS.getItem(chaveHoje)) + 1));
+
+  // Sessoes ativas (abas abertas)
+  var sessId = 'sess_' + Date.now() + '_' + Math.random();
+  var sessoes = JSON.parse(LS.getItem('detran_sessoes') || '{}');
+  sessoes[sessId] = Date.now();
+  LS.setItem('detran_sessoes', JSON.stringify(sessoes));
+
+  function limparSessoes(){
+    var agora = Date.now();
+    var s = JSON.parse(LS.getItem('detran_sessoes') || '{}');
+    for (var k in s) { if (agora - s[k] > 120000) delete s[k]; }
+    LS.setItem('detran_sessoes', JSON.stringify(s));
+    return Object.keys(s).length;
+  }
+
+  function atualizar(){
+    var total = Number(LS.getItem(chaveTotal));
+    var hj = Number(LS.getItem(chaveHoje));
+    document.getElementById('totalVisitas').textContent = total.toLocaleString('pt-BR');
+    document.getElementById('totalVisitas').classList.remove('loading');
+    document.getElementById('hojeVisitas').textContent = hj.toLocaleString('pt-BR');
+    document.getElementById('hojeVisitas').classList.remove('loading');
+    document.getElementById('onlineAgora').textContent = limparSessoes();
+    document.getElementById('onlineAgora').classList.remove('loading');
+  }
+
+  atualizar();
+  setInterval(function(){
+    var s = JSON.parse(LS.getItem('detran_sessoes') || '{}');
+    s[sessId] = Date.now();
+    LS.setItem('detran_sessoes', JSON.stringify(s));
+    atualizar();
+  }, 30000);
+
+  window.addEventListener('beforeunload', function(){
+    var s = JSON.parse(LS.getItem('detran_sessoes') || '{}');
+    delete s[sessId];
+    LS.setItem('detran_sessoes', JSON.stringify(s));
+  });
+})();
+</script>
+</body>
+</html>
